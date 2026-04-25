@@ -1,0 +1,175 @@
+{% extends "base.html" %}
+{% block title %}About - PlantGuard AI{% endblock %}
+
+{% block content %}
+<section class="about-page">
+    <div class="section-header">
+        <h1 class="section-title">ℹ️ <span class="gradient-text">About</span> This Project</h1>
+        <p class="section-subtitle">Plant Disease Detection System 2025</p>
+    </div>
+
+    <div class="about-grid">
+        <!-- Project Overview -->
+        <div class="about-card glass-card full-width">
+            <h2>🌿 Project Overview</h2>
+            <p>The <strong>Plant Disease Detection System</strong> is an AI-powered application that uses deep learning to identify diseases in plant leaves from uploaded images. Built with Python, TensorFlow, and OpenCV, our CNN model has been trained on the PlantVillage dataset containing <strong>10,000+ preprocessed images</strong> across <strong>38 disease classes</strong> from <strong>14 plant species</strong>, achieving an impressive <strong>92.4% accuracy</strong>.</p>
+            <p>The system provides real-time diagnosis through a Flask web application, offering instant disease identification, confidence scores, treatment recommendations, and prevention tips to help farmers and gardeners protect their crops.</p>
+        </div>
+
+        <!-- Tech Stack -->
+        <div class="about-card glass-card">
+            <h2>🛠️ Technology Stack</h2>
+            <div class="tech-grid">
+                <div class="tech-item">
+                    <div class="tech-icon">🐍</div>
+                    <div>
+                        <h4>Python</h4>
+                        <p>Core programming language</p>
+                    </div>
+                </div>
+                <div class="tech-item">
+                    <div class="tech-icon">🧠</div>
+                    <div>
+                        <h4>TensorFlow / Keras</h4>
+                        <p>Deep learning framework for CNN model</p>
+                    </div>
+                </div>
+                <div class="tech-item">
+                    <div class="tech-icon">👁️</div>
+                    <div>
+                        <h4>OpenCV</h4>
+                        <p>Image preprocessing & feature extraction</p>
+                    </div>
+                </div>
+                <div class="tech-item">
+                    <div class="tech-icon">🌐</div>
+                    <div>
+                        <h4>Flask</h4>
+                        <p>Web application framework</p>
+                    </div>
+                </div>
+                <div class="tech-item">
+                    <div class="tech-icon">📊</div>
+                    <div>
+                        <h4>NumPy & Scikit-learn</h4>
+                        <p>Data processing & evaluation</p>
+                    </div>
+                </div>
+                <div class="tech-item">
+                    <div class="tech-icon">🖼️</div>
+                    <div>
+                        <h4>Pillow</h4>
+                        <p>Image augmentation & manipulation</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CNN Architecture -->
+        <div class="about-card glass-card">
+            <h2>🧠 CNN Architecture</h2>
+            <div class="architecture-list">
+                <div class="arch-item">
+                    <span class="arch-label">Input</span>
+                    <span class="arch-value">224 × 224 × 3 (RGB)</span>
+                </div>
+                <div class="arch-item">
+                    <span class="arch-label">Conv Blocks</span>
+                    <span class="arch-value">5 blocks (32→64→128→256→512)</span>
+                </div>
+                <div class="arch-item">
+                    <span class="arch-label">Normalization</span>
+                    <span class="arch-value">Batch Normalization after each Conv</span>
+                </div>
+                <div class="arch-item">
+                    <span class="arch-label">Pooling</span>
+                    <span class="arch-value">MaxPooling + Global Average Pooling</span>
+                </div>
+                <div class="arch-item">
+                    <span class="arch-label">Dense Layers</span>
+                    <span class="arch-value">1024 → 512 → 38 (Softmax)</span>
+                </div>
+                <div class="arch-item">
+                    <span class="arch-label">Regularization</span>
+                    <span class="arch-value">Dropout (0.25 Conv, 0.5 FC)</span>
+                </div>
+                <div class="arch-item">
+                    <span class="arch-label">Optimizer</span>
+                    <span class="arch-value">Adam (lr=0.001)</span>
+                </div>
+                <div class="arch-item">
+                    <span class="arch-label">Accuracy</span>
+                    <span class="arch-value highlight">92.4%</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Data Augmentation -->
+        <div class="about-card glass-card">
+            <h2>🔄 Data Augmentation</h2>
+            <p>To achieve robust performance, the dataset of 10,000+ images was augmented using:</p>
+            <ul class="augmentation-list">
+                <li>🔀 Random rotation (±40°)</li>
+                <li>↔️ Horizontal & vertical flipping</li>
+                <li>🔍 Random zoom (0.7× – 1.3×)</li>
+                <li>☀️ Brightness adjustment (±30%)</li>
+                <li>🎨 Contrast & saturation variation</li>
+                <li>📐 Width & height shifting (±20%)</li>
+                <li>✂️ Random shearing</li>
+                <li>🔲 Nearest-fill padding</li>
+            </ul>
+        </div>
+
+        <!-- Supported Plants -->
+        <div class="about-card glass-card full-width">
+            <h2>🌱 Supported Plant Species</h2>
+            <div class="plants-showcase">
+                <div class="plant-badge">🍎 Apple</div>
+                <div class="plant-badge">🫐 Blueberry</div>
+                <div class="plant-badge">🍒 Cherry</div>
+                <div class="plant-badge">🌽 Corn</div>
+                <div class="plant-badge">🍇 Grape</div>
+                <div class="plant-badge">🍊 Orange</div>
+                <div class="plant-badge">🍑 Peach</div>
+                <div class="plant-badge">🫑 Pepper</div>
+                <div class="plant-badge">🥔 Potato</div>
+                <div class="plant-badge">🫐 Raspberry</div>
+                <div class="plant-badge">🌱 Soybean</div>
+                <div class="plant-badge">🎃 Squash</div>
+                <div class="plant-badge">🍓 Strawberry</div>
+                <div class="plant-badge">🍅 Tomato</div>
+            </div>
+        </div>
+
+        <!-- How It Works -->
+        <div class="about-card glass-card full-width">
+            <h2>⚙️ How It Works</h2>
+            <div class="steps-grid">
+                <div class="step-card">
+                    <div class="step-number">1</div>
+                    <h4>📤 Upload</h4>
+                    <p>Upload a clear photo of the affected plant leaf through our web interface</p>
+                </div>
+                <div class="step-arrow">→</div>
+                <div class="step-card">
+                    <div class="step-number">2</div>
+                    <h4>🔧 Preprocess</h4>
+                    <p>OpenCV resizes, normalizes, and prepares the image for the CNN model</p>
+                </div>
+                <div class="step-arrow">→</div>
+                <div class="step-card">
+                    <div class="step-number">3</div>
+                    <h4>🧠 Analyze</h4>
+                    <p>The CNN model processes the image through 5 convolutional blocks</p>
+                </div>
+                <div class="step-arrow">→</div>
+                <div class="step-card">
+                    <div class="step-number">4</div>
+                    <h4>📋 Results</h4>
+                    <p>Get disease identification, confidence score, treatment & prevention tips</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

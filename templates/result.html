@@ -1,0 +1,198 @@
+{% extends "base.html" %}
+{% block title %}Diagnosis Result - PlantGuard AI{% endblock %}
+
+{% block content %}
+<section class="result-page">
+    <!-- Result Header -->
+    <div class="result-header">
+        <a href="{{ url_for('index') }}" class="back-link" id="btn-back">← Back to Upload</a>
+        <h1 class="section-title">🔬 <span class="gradient-text">Diagnosis</span> Result</h1>
+    </div>
+
+    <div class="result-grid">
+        <!-- Image & Main Result -->
+        <div class="result-image-section glass-card">
+            <div class="result-image-wrapper">
+                <img src="{{ url_for('uploaded_file', filename=filename) }}" alt="Analyzed leaf" class="result-image" id="result-image">
+                <div class="result-overlay">
+                    <span class="analysis-badge">
+                        <span class="status-dot pulse"></span>
+                        Analyzed via {{ results.mode }}
+                    </span>
+                </div>
+            </div>
+            <div class="result-file-info">
+                <p>📁 {{ original_name }}</p>
+            </div>
+        </div>
+
+        <!-- Main Prediction Card -->
+        <div class="prediction-main glass-card">
+            <div class="prediction-header">
+                <span class="prediction-icon">{{ results.top_prediction.info.icon }}</span>
+                <div>
+                    <h2 class="prediction-name">{{ results.top_prediction.info.name }}</h2>
+                    <p class="prediction-plant">{{ results.top_prediction.info.plant }}</p>
+                </div>
+            </div>
+
+            <!-- Confidence Meter -->
+            <div class="confidence-section">
+                <div class="confidence-header">
+                    <span>Confidence Level</span>
+                    <span class="confidence-value">{{ "%.1f"|format(results.top_prediction.confidence) }}%</span>
+                </div>
+                <div class="confidence-bar-track">
+                    <div class="confidence-bar-fill" style="width: {{ results.top_prediction.confidence }}%;"
+                         data-confidence="{{ results.top_prediction.confidence }}"></div>
+                </div>
+            </div>
+
+            <!-- Severity -->
+            <div class="severity-section">
+                <span class="label">Severity Level:</span>
+                <span class="severity-badge severity-{{ results.top_prediction.info.severity|lower }}"
+                      style="background: {{ results.top_prediction.info.severity|severity_color }}20; color: {{ results.top_prediction.info.severity|severity_color }}; border: 1px solid {{ results.top_prediction.info.severity|severity_color }}40;">
+                    {{ results.top_prediction.info.severity }}
+                </span>
+            </div>
+
+            {% if results.top_prediction.info.scientific_name != 'N/A' %}
+            <div class="scientific-name">
+                <span class="label">Scientific Name:</span>
+                <em>{{ results.top_prediction.info.scientific_name }}</em>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Details Tabs -->
+    <div class="detail-tabs glass-card">
+        <div class="tab-buttons">
+            <button class="tab-btn active" data-tab="symptoms" id="tab-symptoms">🩺 Symptoms</button>
+            <button class="tab-btn" data-tab="cause" id="tab-cause">🔎 Cause</button>
+            <button class="tab-btn" data-tab="treatment" id="tab-treatment">💊 Treatment</button>
+            <button class="tab-btn" data-tab="prevention" id="tab-prevention">🛡️ Prevention</button>
+            <button class="tab-btn" data-tab="analysis" id="tab-analysis">📊 Analysis</button>
+        </div>
+
+        <div class="tab-content active" id="content-symptoms">
+            <div class="info-card">
+                <h3>🩺 Symptoms</h3>
+                <p>{{ results.top_prediction.info.symptoms }}</p>
+            </div>
+        </div>
+        <div class="tab-content" id="content-cause">
+            <div class="info-card">
+                <h3>🔎 Cause</h3>
+                <p>{{ results.top_prediction.info.cause }}</p>
+            </div>
+        </div>
+        <div class="tab-content" id="content-treatment">
+            <div class="info-card treatment-card">
+                <h3>💊 Recommended Treatment</h3>
+                <p>{{ results.top_prediction.info.treatment }}</p>
+            </div>
+        </div>
+        <div class="tab-content" id="content-prevention">
+            <div class="info-card">
+                <h3>🛡️ Prevention Measures</h3>
+                <p>{{ results.top_prediction.info.prevention }}</p>
+            </div>
+        </div>
+        <div class="tab-content" id="content-analysis">
+            <div class="info-card">
+                <h3>📊 Image Analysis Features</h3>
+                {% if results.features %}
+                <div class="analysis-grid">
+                    <div class="analysis-item">
+                        <span class="analysis-label">Green Ratio</span>
+                        <span class="analysis-value">{{ "%.2f"|format(results.features.green_ratio) }}</span>
+                    </div>
+                    <div class="analysis-item">
+                        <span class="analysis-label">Brown Areas</span>
+                        <span class="analysis-value">{{ "%.1f"|format(results.features.brown_percentage) }}%</span>
+                    </div>
+                    <div class="analysis-item">
+                        <span class="analysis-label">Yellow Areas</span>
+                        <span class="analysis-value">{{ "%.1f"|format(results.features.yellow_percentage) }}%</span>
+                    </div>
+                    <div class="analysis-item">
+                        <span class="analysis-label">Spot Count</span>
+                        <span class="analysis-value">{{ results.features.spot_count }}</span>
+                    </div>
+                    <div class="analysis-item">
+                        <span class="analysis-label">Texture Variance</span>
+                        <span class="analysis-value">{{ "%.0f"|format(results.features.texture_variance) }}</span>
+                    </div>
+                    <div class="analysis-item">
+                        <span class="analysis-label">Avg Hue</span>
+                        <span class="analysis-value">{{ "%.1f"|format(results.features.hue_mean) }}°</span>
+                    </div>
+                </div>
+                {% else %}
+                <p>Feature analysis data not available.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Top 5 Predictions -->
+    <div class="top-predictions glass-card">
+        <h3>🏆 Top 5 Predictions</h3>
+        <div class="predictions-list">
+            {% for pred in results.top_5 %}
+            <div class="prediction-item {% if loop.index == 1 %}top-pick{% endif %}">
+                <div class="prediction-rank">{{ loop.index }}</div>
+                <div class="prediction-details">
+                    <span class="pred-icon">{{ pred.info.icon }}</span>
+                    <div>
+                        <span class="pred-name">{{ pred.info.name }}</span>
+                        <span class="pred-plant">{{ pred.info.plant }}</span>
+                    </div>
+                </div>
+                <div class="prediction-bar-wrapper">
+                    <div class="prediction-bar">
+                        <div class="prediction-bar-fill" style="width: {{ pred.confidence }}%;"></div>
+                    </div>
+                    <span class="pred-confidence">{{ "%.1f"|format(pred.confidence) }}%</span>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="result-actions">
+        <a href="{{ url_for('index') }}" class="btn btn-primary btn-lg" id="btn-new-scan">
+            📤 Scan Another Image
+        </a>
+        <a href="{{ url_for('diseases') }}" class="btn btn-outline btn-lg" id="btn-learn-more">
+            📚 Disease Library
+        </a>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    // Tab switching
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            btn.classList.add('active');
+            document.getElementById('content-' + btn.dataset.tab).classList.add('active');
+        });
+    });
+
+    // Animate confidence bar
+    setTimeout(() => {
+        document.querySelectorAll('.confidence-bar-fill, .prediction-bar-fill').forEach(bar => {
+            bar.style.transition = 'width 1.5s cubic-bezier(0.4, 0, 0.2, 1)';
+        });
+    }, 300);
+});
+</script>
+{% endblock %}

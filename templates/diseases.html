@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+{% block title %}Disease Library - PlantGuard AI{% endblock %}
+
+{% block content %}
+<section class="diseases-page">
+    <div class="section-header">
+        <h1 class="section-title">🔬 <span class="gradient-text">Disease</span> Library</h1>
+        <p class="section-subtitle">Comprehensive database of 38 plant diseases across 14 species</p>
+    </div>
+
+    <!-- Search & Filter -->
+    <div class="filter-bar glass-card">
+        <div class="search-wrapper">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="disease-search" class="search-input" placeholder="Search diseases, plants, symptoms...">
+        </div>
+        <div class="filter-chips" id="filter-chips">
+            <button class="chip active" data-filter="all">All Plants</button>
+            {% for plant in plants %}
+            <button class="chip" data-filter="{{ plant }}">{{ plant }}</button>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Disease Cards -->
+    <div class="diseases-grid" id="diseases-grid">
+        {% for plant, diseases_list in all_diseases.items() %}
+        {% for disease in diseases_list %}
+        <div class="disease-card glass-card" data-plant="{{ plant }}" data-name="{{ disease.name|lower }}" data-symptoms="{{ disease.symptoms|lower }}">
+            <div class="disease-card-header">
+                <span class="disease-icon">{{ disease.icon }}</span>
+                <span class="severity-badge" style="background: {{ get_severity_color(disease.severity) }}20; color: {{ get_severity_color(disease.severity) }}; border: 1px solid {{ get_severity_color(disease.severity) }}40;">
+                    {{ disease.severity }}
+                </span>
+            </div>
+            <h3 class="disease-name">{{ disease.name }}</h3>
+            <p class="disease-plant-name">{{ disease.plant }}</p>
+            {% if disease.scientific_name != 'N/A' %}
+            <p class="disease-scientific"><em>{{ disease.scientific_name }}</em></p>
+            {% endif %}
+            <p class="disease-symptoms">{{ disease.symptoms[:120] }}{% if disease.symptoms|length > 120 %}...{% endif %}</p>
+            <div class="disease-card-footer">
+                <button class="btn btn-sm btn-outline disease-detail-btn" onclick="showDiseaseModal('{{ disease.key }}')" id="btn-detail-{{ loop.index }}">
+                    View Details →
+                </button>
+            </div>
+        </div>
+        {% endfor %}
+        {% endfor %}
+    </div>
+</section>
+
+<!-- Disease Detail Modal -->
+<div class="modal-overlay" id="disease-modal" style="display:none;">
+    <div class="modal-content glass-card">
+        <button class="modal-close" id="modal-close" onclick="closeModal()">✕</button>
+        <div id="modal-body"></div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+const diseaseData = {{ all_diseases | tojson }};
+
+// Search functionality
+document.getElementById('disease-search').addEventListener('input', function() {
+    const query = this.value.toLowerCase();
+    document.querySelectorAll('.disease-card').forEach(card => {
+        const name = card.dataset.name;
+        const symptoms = card.dataset.symptoms;
+        const plant = card.dataset.plant.toLowerCase();
+        const match = name.includes(query) || symptoms.includes(query) || plant.includes(query);
+        card.style.display = match ? '' : 'none';
+    });
+});
+
+// Filter chips
+document.querySelectorAll('.chip').forEach(chip => {
+    chip.addEventListener('click', function() {
+        document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+        this.classList.add('active');
+        const filter = this.dataset.filter;
+        document.querySelectorAll('.disease-card').forEach(card => {
+            card.style.display = (filter === 'all' || card.dataset.plant === filter) ? '' : 'none';
+        });
+    });
+});
+
+function showDiseaseModal(key) {
+    let disease = null;
+    for (const plant in diseaseData) {
+        for (const d of diseaseData[plant]) {
+            if (d.key === key) { disease = d; break; }
+        }
+        if (disease) break;
+    }
+    if (!disease) return;
+
+    const modal = document.getElementById('disease-modal');
+    document.getElementById('modal-body').innerHTML = `
+        <div class="modal-header-content">
+            <span class="modal-icon">${disease.icon}</span>
+            <div>
+                <h2>${disease.name}</h2>
+                <p class="modal-plant">${disease.plant}</p>
+                ${disease.scientific_name !== 'N/A' ? `<p class="modal-scientific"><em>${disease.scientific_name}</em></p>` : ''}
+            </div>
+        </div>
+        <div class="modal-sections">
+            <div class="modal-section">
+                <h4>🩺 Symptoms</h4>
+                <p>${disease.symptoms}</p>
+            </div>
+            <div class="modal-section">
+                <h4>🔎 Cause</h4>
+                <p>${disease.cause}</p>
+            </div>
+            <div class="modal-section highlight-section">
+                <h4>💊 Treatment</h4>
+                <p>${disease.treatment}</p>
+            </div>
+            <div class="modal-section">
+                <h4>🛡️ Prevention</h4>
+                <p>${disease.prevention}</p>
+            </div>
+        </div>
+    `;
+    modal.style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+    document.getElementById('disease-modal').style.display = 'none';
+    document.body.style.overflow = '';
+}
+
+document.getElementById('disease-modal').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+});
+</script>
+{% endblock %}

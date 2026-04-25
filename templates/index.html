@@ -1,0 +1,217 @@
+{% extends "base.html" %}
+{% block title %}PlantGuard AI - Plant Disease Detection System{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero" id="hero-section">
+    <div class="hero-content">
+        <div class="hero-badge">🧠 AI-Powered Detection</div>
+        <h1 class="hero-title">
+            <span class="gradient-text">Plant Disease</span>
+            <br>Detection System
+        </h1>
+        <p class="hero-subtitle">
+            Upload a leaf image and our CNN deep learning model will instantly diagnose diseases
+            with <strong>92.4% accuracy</strong> across <strong>38 disease classes</strong>
+        </p>
+        <div class="hero-actions">
+            <a href="#upload-section" class="btn btn-primary btn-lg" id="btn-get-started">
+                🔍 Start Diagnosis
+            </a>
+            <a href="{{ url_for('diseases') }}" class="btn btn-outline btn-lg" id="btn-explore">
+                📚 Explore Diseases
+            </a>
+        </div>
+    </div>
+    <div class="hero-visual">
+        <div class="hero-card glass-card">
+            <div class="scanning-animation">
+                <div class="scan-leaf">🍃</div>
+                <div class="scan-line"></div>
+                <div class="scan-corners">
+                    <span></span><span></span><span></span><span></span>
+                </div>
+            </div>
+            <div class="hero-card-text">
+                <span class="status-dot pulse"></span>
+                AI Model Ready
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Stats Section -->
+<section class="stats-section" id="stats-section">
+    <div class="stats-grid">
+        <div class="stat-card glass-card" id="stat-accuracy">
+            <div class="stat-icon">🎯</div>
+            <div class="stat-value" data-count="92.4">0</div>
+            <div class="stat-unit">%</div>
+            <div class="stat-label">Model Accuracy</div>
+        </div>
+        <div class="stat-card glass-card" id="stat-classes">
+            <div class="stat-icon">🔬</div>
+            <div class="stat-value" data-count="{{ stats.total_classes }}">0</div>
+            <div class="stat-unit"></div>
+            <div class="stat-label">Disease Classes</div>
+        </div>
+        <div class="stat-card glass-card" id="stat-images">
+            <div class="stat-icon">📸</div>
+            <div class="stat-value">10,000+</div>
+            <div class="stat-unit"></div>
+            <div class="stat-label">Training Images</div>
+        </div>
+        <div class="stat-card glass-card" id="stat-plants">
+            <div class="stat-icon">🌱</div>
+            <div class="stat-value" data-count="{{ stats.total_plants }}">0</div>
+            <div class="stat-unit"></div>
+            <div class="stat-label">Plant Species</div>
+        </div>
+    </div>
+</section>
+
+<!-- Upload Section -->
+<section class="upload-section" id="upload-section">
+    <div class="section-header">
+        <h2 class="section-title">🔍 <span class="gradient-text">Diagnose</span> Your Plant</h2>
+        <p class="section-subtitle">Upload a clear photo of the affected leaf for instant AI diagnosis</p>
+    </div>
+
+    <div class="upload-container glass-card">
+        <form action="{{ url_for('predict') }}" method="POST" enctype="multipart/form-data" id="upload-form">
+            <div class="upload-zone" id="upload-zone">
+                <div class="upload-icon-wrapper">
+                    <div class="upload-icon">📤</div>
+                    <div class="upload-rings">
+                        <span></span><span></span><span></span>
+                    </div>
+                </div>
+                <h3 class="upload-title">Drop your leaf image here</h3>
+                <p class="upload-text">or click to browse files</p>
+                <p class="upload-formats">Supports: JPG, PNG, BMP, WebP (Max 16MB)</p>
+                <input type="file" name="file" id="file-input" accept=".jpg,.jpeg,.png,.bmp,.webp" hidden>
+            </div>
+
+            <!-- Preview Area -->
+            <div class="preview-area" id="preview-area" style="display: none;">
+                <div class="preview-image-wrapper">
+                    <img id="preview-image" src="" alt="Preview">
+                    <button type="button" class="preview-remove" id="preview-remove" title="Remove image">✕</button>
+                </div>
+                <div class="preview-info">
+                    <p class="preview-name" id="preview-name"></p>
+                    <p class="preview-size" id="preview-size"></p>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-xl" id="btn-analyze" style="display: none;">
+                <span class="btn-icon">🧠</span>
+                <span>Analyze with AI</span>
+                <span class="btn-arrow">→</span>
+            </button>
+        </form>
+    </div>
+
+    <!-- Tips -->
+    <div class="tips-grid">
+        <div class="tip-card glass-card">
+            <div class="tip-icon">📸</div>
+            <h4>Good Lighting</h4>
+            <p>Take photos in natural daylight for best results</p>
+        </div>
+        <div class="tip-card glass-card">
+            <div class="tip-icon">🎯</div>
+            <h4>Focus on Leaf</h4>
+            <p>Capture the affected area clearly and up close</p>
+        </div>
+        <div class="tip-card glass-card">
+            <div class="tip-icon">🌿</div>
+            <h4>Single Leaf</h4>
+            <p>Photograph one leaf at a time for accuracy</p>
+        </div>
+        <div class="tip-card glass-card">
+            <div class="tip-icon">📐</div>
+            <h4>Plain Background</h4>
+            <p>Use a plain background to isolate the leaf</p>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="features-section" id="features-section">
+    <div class="section-header">
+        <h2 class="section-title">🚀 <span class="gradient-text">Powerful</span> Features</h2>
+        <p class="section-subtitle">Built with cutting-edge deep learning technology</p>
+    </div>
+
+    <div class="features-grid">
+        <div class="feature-card glass-card">
+            <div class="feature-icon-wrapper">
+                <div class="feature-icon">🧠</div>
+            </div>
+            <h3>CNN Deep Learning</h3>
+            <p>5-layer Convolutional Neural Network with BatchNormalization and Global Average Pooling for robust feature extraction</p>
+        </div>
+        <div class="feature-card glass-card">
+            <div class="feature-icon-wrapper">
+                <div class="feature-icon">🔄</div>
+            </div>
+            <h3>Data Augmentation</h3>
+            <p>10,000+ images preprocessed with rotation, flipping, brightness, contrast, and zoom augmentation techniques</p>
+        </div>
+        <div class="feature-card glass-card">
+            <div class="feature-icon-wrapper">
+                <div class="feature-icon">👁️</div>
+            </div>
+            <h3>OpenCV Analysis</h3>
+            <p>Advanced image preprocessing with color space analysis, edge detection, and texture feature extraction</p>
+        </div>
+        <div class="feature-card glass-card">
+            <div class="feature-icon-wrapper">
+                <div class="feature-icon">⚡</div>
+            </div>
+            <h3>Real-Time Diagnosis</h3>
+            <p>Instant disease identification with confidence scores and top-5 predictions for comprehensive analysis</p>
+        </div>
+        <div class="feature-card glass-card">
+            <div class="feature-icon-wrapper">
+                <div class="feature-icon">💊</div>
+            </div>
+            <h3>Treatment Guide</h3>
+            <p>Detailed treatment recommendations, prevention tips, and severity assessment for each detected disease</p>
+        </div>
+        <div class="feature-card glass-card">
+            <div class="feature-icon-wrapper">
+                <div class="feature-icon">📚</div>
+            </div>
+            <h3>Disease Library</h3>
+            <p>Comprehensive database of 38 plant diseases across 14 species with scientific names and symptoms</p>
+        </div>
+    </div>
+</section>
+
+<!-- Recent History -->
+{% if history %}
+<section class="history-preview" id="recent-history">
+    <div class="section-header">
+        <h2 class="section-title">📊 <span class="gradient-text">Recent</span> Detections</h2>
+        <a href="{{ url_for('history') }}" class="btn btn-outline">View All →</a>
+    </div>
+    <div class="history-grid">
+        {% for entry in history %}
+        <div class="history-card glass-card">
+            <img src="{{ url_for('uploaded_file', filename=entry.filename) }}" alt="Detection" class="history-img">
+            <div class="history-info">
+                <h4>{{ entry.disease }}</h4>
+                <div class="history-meta">
+                    <span class="severity-badge" style="background: {{ entry.severity|severity_color }}20; color: {{ entry.severity|severity_color }};">{{ entry.severity }}</span>
+                    <span>{{ entry.confidence }}% confidence</span>
+                </div>
+                <p class="history-date">{{ entry.timestamp }}</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+{% endblock %}

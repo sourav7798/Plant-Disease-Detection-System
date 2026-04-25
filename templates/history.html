@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Detection History - PlantGuard AI{% endblock %}
+
+{% block content %}
+<section class="history-page">
+    <div class="section-header">
+        <h1 class="section-title">📊 <span class="gradient-text">Detection</span> History</h1>
+        <p class="section-subtitle">Track all your plant disease detections</p>
+    </div>
+
+    {% if history %}
+    <div class="history-table-wrapper glass-card">
+        <table class="history-table" id="history-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Image</th>
+                    <th>Disease Detected</th>
+                    <th>Plant</th>
+                    <th>Confidence</th>
+                    <th>Severity</th>
+                    <th>Date & Time</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for entry in history %}
+                <tr>
+                    <td class="td-id">{{ entry.id }}</td>
+                    <td class="td-image">
+                        <img src="{{ url_for('uploaded_file', filename=entry.filename) }}" alt="Detection {{ entry.id }}" class="table-thumb">
+                    </td>
+                    <td class="td-disease">{{ entry.disease }}</td>
+                    <td class="td-plant">{{ entry.plant }}</td>
+                    <td class="td-confidence">
+                        <div class="mini-bar-wrapper">
+                            <div class="mini-bar">
+                                <div class="mini-bar-fill" style="width: {{ entry.confidence }}%;"></div>
+                            </div>
+                            <span>{{ entry.confidence }}%</span>
+                        </div>
+                    </td>
+                    <td class="td-severity">
+                        <span class="severity-badge" style="background: {{ entry.severity|severity_color }}20; color: {{ entry.severity|severity_color }};">{{ entry.severity }}</span>
+                    </td>
+                    <td class="td-date">{{ entry.timestamp }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state glass-card">
+        <div class="empty-icon">📭</div>
+        <h3>No Detections Yet</h3>
+        <p>Upload a leaf image to start diagnosing plant diseases</p>
+        <a href="{{ url_for('index') }}" class="btn btn-primary btn-lg">🔍 Start Diagnosis</a>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}
